@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <rect width="32" height="32" rx="9" fill="url(#brand_grad)"/>
+  <!-- Sparkles Star -->
+  <path d="M16 6L18.25 12.25L24.5 14.5L18.25 16.75L16 23L13.75 16.75L7.5 14.5L13.75 12.25L16 6Z" fill="white"/>
+  <path d="M23 19L23.8 21.2L26 22L23.8 22.8L23 25L22.2 22.8L20 22L22.2 21.2L23 19Z" fill="white" opacity="0.8"/>
+  <defs>
+    <linearGradient id="brand_grad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+</svg>
