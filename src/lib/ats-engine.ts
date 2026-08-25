@@ -1,14 +1,21 @@
-export interface ResumeSection {
+﻿export interface ResumeSection {
   title: string;
   items: string[];
 }
 
 export interface StructuredResume {
-  name: string;
-  title: string;
-  skills: string[];
-  sections: ResumeSection[];
-  rawLines: string[];
+  name?: string;
+  fullName?: string;
+  title?: string;
+  titleLine?: string;
+  jobTitle?: string;
+  contactInfo?: string;
+  summary?: string | string[];
+  skills?: string[];
+  sections?: ResumeSection[];
+  rawLines?: string[];
+  paragraphs?: any[];
+  experiences?: { role: string; company?: string; period?: string; description: string }[];
 }
 
 export interface FormatHealth {
@@ -96,7 +103,7 @@ function parseFullResumeContent(rawText: string, matched: string[], missing: str
 
   if (currentSection.items.length > 0) sections.push(currentSection);
 
-  return { name, title, skills: allSkills, sections, rawLines: cleanLines };
+  return { name, fullName: name, title, titleLine: name, jobTitle: title, skills: allSkills, sections, rawLines: cleanLines };
 }
 
 function generateCoverLetter(matchedKeywords: string[], missingKeywords: string[]): string {
@@ -152,7 +159,6 @@ export function analyzeResumeATS(resumeText: string, jobDescription: string): AT
   const mainSkill = matchedKeywords[0] || "React";
   const missingSkill = missingKeywords[0] || "TypeScript";
 
-  // 5 Complete & Professional Dynamic Interview Questions
   const interviewQuestions: InterviewQuestion[] = [
     {
       category: "Technical",

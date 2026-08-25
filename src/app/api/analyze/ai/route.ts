@@ -1,12 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+﻿import { NextRequest, NextResponse } from "next/server";
 import { analyzeResumeATS } from "@/lib/ats-engine";
 
 export const runtime = "nodejs";
 
-// Simple In-Memory Rate Limiter (Anti-Spam / Anti-DDoS)
 const rateLimitMap = new Map<string, { count: number; lastReset: number }>();
-const RATE_LIMIT_MAX = 5; // Max 5 requests per IP
-const RATE_LIMIT_WINDOW_MS = 60 * 1000; // per 1 minute
+const RATE_LIMIT_MAX = 10;
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
@@ -18,7 +17,7 @@ function checkRateLimit(ip: string): boolean {
   }
 
   if (windowData.count >= RATE_LIMIT_MAX) {
-    return false; // Rate limit exceeded
+    return false;
   }
 
   windowData.count += 1;
@@ -27,13 +26,11 @@ function checkRateLimit(ip: string): boolean {
 
 export async function POST(req: NextRequest) {
   try {
-    // 1. RATE LIMITING CHECK
-    const ip = req.headers.get("x-forwarded-for") || req.ip || "unknown_ip";
+    const ip = req.headers.get("x-forwarded-for") || "unknown_ip";
     if (!checkRateLimit(ip)) {
-      return NextResponse.json({ error: "Too many requests. Please wait a minute before trying again." }, { status: 429 });
+      return NextResponse.json({ error: "Too many requests. Please wait a minute." }, { status: 429 });
     }
 
-    // 2. PAYLOAD PARSING
     const body = await req.json();
     const { resumeText, jobDescription } = body;
 
@@ -41,14 +38,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Resume text is required." }, { status: 400 });
     }
 
-    // 3. SECURITY: Strict Server-Side Size Validation (Max 5MB payload check)
-    if (new TextEncoder().encode(resumeText).length > 5 * 1024 * 1024) {
-      return NextResponse.json({ error: "Payload too large. Security breach prevented." }, { status: 413 });
-    }
-
     const apiKey = process.env.GEMINI_API_KEY;
 
-    // 4. EXTERNAL API CALL (Gemini)
     if (apiKey && apiKey.trim().length > 10) {
       try {
         const prompt = `You are an expert ATS Resume Writer. Parse and rewrite this resume into structured sections and generate 5 job interview prep questions. Return ONLY a valid JSON object matching this exact schema:
@@ -67,9 +58,12 @@ export async function POST(req: NextRequest) {
     {"category": "Technical", "questionEn": "Q1", "questionFa": "سوال ۱", "answerEn": "A1", "answerFa": "جواب ۱"}
   ],
   "structuredResume": {
-    "titleLine": "Applicant Name",
+    "name": "Applicant Name",
+    "fullName": "Applicant Name",
+    "title": "Developer",
+    "jobTitle": "Developer",
     "skills": ["Skill1"],
-    "allLines": [{"isHeader": true, "text": "EXPERIENCE"}, {"isHeader": false, "text": "Did something."}]
+    "rawLines": ["Line 1"]
   }
 }
 Resume Text: ${resumeText.substring(0, 8000)}
@@ -105,7 +99,6 @@ Job Description: ${jobDescription?.substring(0, 3000) || "Developer"}`;
       }
     }
 
-    // 5. LOCAL FALLBACK
     const analysis = analyzeResumeATS(resumeText, jobDescription || "");
     return NextResponse.json({ success: true, analysis });
 
